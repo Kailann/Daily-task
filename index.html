@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DailyTask v2.0 — Personal Workspace</title>
+<style>
+:root{--bg:#f5f6fa;--panel:#fff;--text:#202536;--muted:#7c8393;--line:#e9ebf1;--accent:#6257e8;--soft:#efedff;--green:#159b72;--greenbg:#e8f7f1;--orange:#d88728;--orangebg:#fff4e5;--red:#d94c5c;--redbg:#fff0f1;--shadow:0 8px 28px #2327430d}
+[data-theme=dark]{--bg:#151722;--panel:#202332;--text:#eef0f7;--muted:#a0a6b6;--line:#34394a;--accent:#958cff;--soft:#302d50;--green:#55c69c;--greenbg:#203c35;--orange:#eab46e;--orangebg:#403426;--red:#ff8290;--redbg:#432a32;--shadow:0 8px 28px #0003}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}.sidebar{background:var(--panel);border-right:1px solid var(--line);padding:26px 17px;display:flex;flex-direction:column;gap:25px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px}.logo{width:36px;height:36px;border-radius:12px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:800;font-size:18px}.brand strong{font-size:17px}.brand small{display:block;color:var(--muted);font-size:11px}
+.nav-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.1px;padding:0 12px;margin-bottom:7px}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted);display:flex;align-items:center;gap:12px;font-weight:600}.nav button:hover{background:var(--bg)}.nav button.active{background:var(--soft);color:var(--accent)}.ico{width:19px;text-align:center}.side-foot{margin-top:auto;background:var(--bg);border-radius:13px;padding:13px;color:var(--muted);font-size:11px}.side-foot b{display:block;color:var(--text);font-size:12px;margin-bottom:3px}
+main{padding:32px clamp(18px,4vw,54px);max-width:1500px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.7px}.page-title{font-size:27px;letter-spacing:-1px;margin:2px 0;font-weight:760}.subdate{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.primary,.secondary,.danger{border:0;border-radius:9px;padding:10px 14px;font-weight:700}.primary{background:var(--accent);color:white}.secondary{border:1px solid var(--line);background:var(--panel);color:var(--text)}.danger{background:var(--redbg);color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.stat{padding:16px 18px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:600}.stat-icon{width:29px;height:29px;border-radius:9px;background:var(--soft);color:var(--accent);display:grid;place-items:center}.stat-num{font-size:27px;font-weight:760;letter-spacing:-1px;margin-top:8px}.stat-note{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:16px;align-items:start}.stack{display:grid;gap:16px}.panel-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:14px;margin:0}.panel-body{padding:16px 19px}.task-list{display:grid;gap:9px}.task{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid var(--line);border-radius:11px}.task:hover{border-color:var(--accent)}.check{width:19px;height:19px;border:1.5px solid #aeb4c3;border-radius:6px;flex:none;margin-top:2px;background:transparent;color:white}.check.done{background:var(--green);border-color:var(--green)}.task-main{min-width:0;flex:1}.task-title{font-size:13px;font-weight:650;overflow-wrap:anywhere}.completed .task-title{text-decoration:line-through;color:var(--muted)}.task-desc{font-size:11px;color:var(--muted);white-space:pre-wrap}.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.chip{font-size:10px;padding:3px 7px;border-radius:20px;background:var(--bg);color:var(--muted)}.chip.high,.chip.overdue{background:var(--redbg);color:var(--red)}.chip.medium{background:var(--orangebg);color:var(--orange)}.chip.low{background:var(--greenbg);color:var(--green)}.task-actions{display:flex;gap:3px}.iconbtn{border:0;background:transparent;color:var(--muted);padding:5px;border-radius:6px}.iconbtn:hover{background:var(--bg);color:var(--text)}.empty{text-align:center;color:var(--muted);padding:27px 10px;font-size:12px}
+.view{display:none}.view.active{display:block}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:15px}.section-title{font-size:18px;margin:0 0 2px}.section-sub{font-size:12px;color:var(--muted);margin:0}.filters{display:flex;gap:7px;flex-wrap:wrap}.filters input,.filters select,.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);padding:9px 10px}.filters input{width:180px}
+.notice{padding:11px 13px;border-radius:10px;background:var(--orangebg);color:var(--orange);font-size:12px;margin-bottom:12px}.notice.red{background:var(--redbg);color:var(--red)}
+.progress{display:flex;align-items:center;gap:14px}.ring{width:75px;height:75px;border-radius:50%;background:conic-gradient(var(--accent) var(--p),var(--line) 0);display:grid;place-items:center;position:relative;flex:none}.ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--panel)}.ring b{z-index:1}.progress-copy b{display:block}.progress-copy span{font-size:11px;color:var(--muted)}.mini{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.mini:last-child{border:0}.mini span{color:var(--muted)}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.calendar-head h2{font-size:16px;margin:0}.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekday{text-align:center;color:var(--muted);font-size:10px;font-weight:700;padding:5px}.day{min-height:83px;border:1px solid var(--line);border-radius:9px;padding:7px;background:var(--panel);cursor:pointer}.day:hover,.day.selected{border-color:var(--accent);background:var(--soft)}.day.muted{opacity:.38}.day.today .daynum{background:var(--accent);color:white;border-radius:50%}.daynum{width:23px;height:23px;display:grid;place-items:center;font-size:11px}.dayevents{display:grid;gap:3px;margin-top:4px}.eventdot{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--soft);color:var(--accent);border-radius:4px;padding:2px 4px}.weekgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.weekcol{border:1px solid var(--line);border-radius:10px;min-height:160px;padding:8px}.weekcol.today{border-color:var(--accent)}.weeklabel{font-size:10px;color:var(--muted);font-weight:700}.weekdate{font-size:17px;font-weight:750;margin-bottom:8px}.weekevent{font-size:10px;padding:6px;margin:5px 0;background:var(--soft);border-radius:6px;overflow-wrap:anywhere}
+.barlist{display:grid;gap:12px}.barrow{display:grid;grid-template-columns:95px 1fr 30px;gap:9px;align-items:center;font-size:11px}.bartrack{height:8px;border-radius:20px;background:var(--bg);overflow:hidden}.barfill{height:100%;background:var(--accent);border-radius:20px}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:5px}.field label{font-size:11px;color:var(--muted);font-weight:700}.field textarea{min-height:75px}.modalbg{position:fixed;inset:0;background:#171a2b80;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modalbg.show{display:flex}.modal{width:min(550px,100%);max-height:92vh;overflow:auto;background:var(--panel);border-radius:16px;box-shadow:0 20px 70px #0004}.modal-head,.modal-foot{padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.modal-foot{border-bottom:0;border-top:1px solid var(--line);justify-content:flex-end;gap:8px}.modal-head h2{font-size:16px;margin:0}.modalbody{padding:18px 20px;display:grid;gap:12px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:11px}.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:var(--panel);padding:11px 15px;border-radius:9px;font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{padding:13px 15px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex;overflow:auto}.nav-label,.side-foot{display:none}.nav button{white-space:nowrap;padding:8px 10px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}main{padding:22px 15px}}
+@media(max-width:560px){.topbar{align-items:flex-start}.page-title{font-size:23px}.stats{gap:8px}.stat{padding:12px}.stat-num{font-size:23px}.formrow,.settings-grid{grid-template-columns:1fr}.day{min-height:58px;padding:4px}.eventdot{font-size:8px}.weekgrid{gap:3px}.weekcol{padding:4px;min-height:120px}.weekevent{font-size:8px;padding:4px}.filters input{width:100%}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">D</div><div><strong>DailyTask</strong><small>Personal workspace</small></div></div>
+ <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+  <button class="active" data-view="dashboard"><span class="ico">⌂</span>Dashboard</button>
+  <button data-view="today"><span class="ico">◷</span>Hari ini</button>
+  <button data-view="calendar"><span class="ico">▦</span>Kalender</button>
+  <button data-view="all"><span class="ico">☷</span>Semua tugas</button>
+  <button data-view="completed"><span class="ico">✓</span>Riwayat selesai</button>
+  <button data-view="stats"><span class="ico">▥</span>Produktivitas</button>
+  <button data-view="settings"><span class="ico">⚙</span>Pengaturan & backup</button>
+ </nav></div>
+ <div class="side-foot"><b id="sideName">Ruang kerja pribadi</b>Data disimpan lokal di browser perangkat ini. Tidak menggunakan server atau akun.</div>
+</aside>
+<main>
+<header class="topbar"><div><div class="eyebrow" id="greeting">PERSONAL WORKSPACE</div><h1 class="page-title" id="pageTitle">Dashboard</h1><div class="subdate" id="todayDate"></div></div><div class="actions"><button class="secondary" id="exportTop">↓ Backup</button><button class="primary" id="addTop">＋ Tambah tugas</button></div></header>
+<section class="view active" id="dashboard">
+ <div id="reminders"></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Total tugas <span class="stat-icon">☷</span></div><div class="stat-num" id="sTotal">0</div><div class="stat-note">Semua pekerjaan tercatat</div></div>
+  <div class="stat"><div class="stat-top">Selesai <span class="stat-icon" style="color:var(--green)">✓</span></div><div class="stat-num" id="sDone">0</div><div class="stat-note">Sudah dituntaskan</div></div>
+  <div class="stat"><div class="stat-top">Dalam proses <span class="stat-icon" style="color:var(--orange)">◷</span></div><div class="stat-num" id="sDoing">0</div><div class="stat-note">Sedang dikerjakan</div></div>
+  <div class="stat"><div class="stat-top">Terlambat <span class="stat-icon" style="color:var(--red)">!</span></div><div class="stat-num" id="sLate">0</div><div class="stat-note">Perlu ditinjau</div></div>
+ </div>
+ <div class="grid"><section class="panel"><div class="panel-head"><h2>Fokus hari ini</h2><button class="secondary" data-go="today">Lihat semua</button></div><div class="panel-body"><div class="task-list" id="dashTasks"></div></div></section>
+ <div class="stack"><section class="panel"><div class="panel-head"><h2>Progres keseluruhan</h2></div><div class="panel-body"><div class="progress"><div class="ring" id="ring" style="--p:0%"><b id="pct">0%</b></div><div class="progress-copy"><b id="progressText">Mulai langkah pertama</b><span>Persentase tugas selesai</span></div></div></div></section>
+ <section class="panel"><div class="panel-head"><h2>Ringkasan</h2></div><div class="panel-body"><div class="mini"><span>Belum dikerjakan</span><b id="nTodo">0</b></div><div class="mini"><span>Deadline 7 hari ke depan</span><b id="nWeek">0</b></div><div class="mini"><span>Selesai bulan ini</span><b id="nMonth">0</b></div></div></section></div></div>
+</section>
+<section class="view" id="today"><div class="toolbar"><div><h2 class="section-title">Tugas hari ini</h2><p class="section-sub">Pekerjaan dengan deadline hari ini dan tugas tanpa deadline yang masih aktif.</p></div><div class="filters"><select id="todayOrder"><option value="priority">Urutkan: Prioritas</option><option value="time">Urutkan: Jam</option></select></div></div><div class="panel"><div class="panel-body"><div class="task-list" id="todayList"></div></div></div></section>
+<section class="view" id="calendar"><div class="toolbar"><div><h2 class="section-title">Kalender aktivitas</h2><p class="section-sub">Pilih tanggal untuk melihat pekerjaan terjadwal.</p></div><div class="filters"><select id="calMode"><option value="month">Bulanan</option><option value="week">Mingguan</option></select></div></div><div class="panel"><div class="panel-body"><div class="calendar-head"><button class="secondary" id="calPrev">‹</button><h2 id="calTitle"></h2><button class="secondary" id="calNext">›</button><button class="secondary" id="calToday">Hari ini</button></div><div id="calendarBody"></div></div></div><div class="panel" style="margin-top:14px"><div class="panel-head"><h2 id="selectedDateTitle">Agenda tanggal terpilih</h2><button class="secondary" id="addForDate">＋ Tambah</button></div><div class="panel-body"><div class="task-list" id="selectedDateTasks"></div></div></div></section>
+<section class="view" id="all"><div class="toolbar"><div><h2 class="section-title">Semua tugas</h2><p class="section-sub">Cari dan kelola semua pekerjaan.</p></div><div class="filters"><input id="search" placeholder="Cari tugas..."><select id="statusFilter"><option value="all">Semua status</option><option value="todo">Belum dikerjakan</option><option value="doing">Sedang dikerjakan</option><option value="done">Selesai</option></select><select id="catFilter"><option value="all">Semua kategori</option><option>Pekerjaan</option><option>Kuliah</option><option>Pribadi</option><option>Proyek</option><option>Lainnya</option></select></div></div><div class="panel"><div class="panel-body"><div class="task-list" id="allList"></div></div></div></section>
+<section class="view" id="completed"><div class="toolbar"><div><h2 class="section-title">Riwayat selesai</h2><p class="section-sub">Pekerjaan yang sudah ditandai selesai.</p></div></div><div class="panel"><div class="panel-body"><div class="task-list" id="doneList"></div></div></div></section>
+<section class="view" id="stats"><div class="toolbar"><div><h2 class="section-title">Produktivitas</h2><p class="section-sub">Evaluasi aktivitas berdasarkan data tugas yang tersimpan.</p></div><div class="filters"><select id="statsPeriod"><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="all">Semua waktu</option></select></div></div><div class="stats"><div class="stat"><div class="stat-top">Tugas selesai</div><div class="stat-num" id="pDone">0</div><div class="stat-note">Pada periode terpilih</div></div><div class="stat"><div class="stat-top">Rasio penyelesaian</div><div class="stat-num" id="pRate">0%</div><div class="stat-note">Selesai dibanding seluruh tugas</div></div><div class="stat"><div class="stat-top">Prioritas tinggi selesai</div><div class="stat-num" id="pHigh">0</div><div class="stat-note">Tugas prioritas tinggi</div></div><div class="stat"><div class="stat-top">Terlambat saat ini</div><div class="stat-num" id="pLate">0</div><div class="stat-note">Tugas belum selesai</div></div></div><div class="grid"><section class="panel"><div class="panel-head"><h2>Tugas selesai per kategori</h2></div><div class="panel-body"><div class="barlist" id="categoryBars"></div></div></section><section class="panel"><div class="panel-head"><h2>Aktivitas penyelesaian</h2></div><div class="panel-body"><div class="barlist" id="dailyBars"></div></div></section></div></section>
+<section class="view" id="settings"><div class="toolbar"><div><h2 class="section-title">Pengaturan & backup</h2><p class="section-sub">Atur tampilan dan amankan data pribadi.</p></div></div><div class="grid"><section class="panel"><div class="panel-head"><h2>Personalisasi</h2></div><div class="panel-body"><div class="settings-grid"><div class="field"><label for="displayName">Nama tampilan</label><input id="displayName" placeholder="Nama panggilan"></div><div class="field"><label for="theme">Tema aplikasi</label><select id="theme"><option value="light">Terang</option><option value="dark">Gelap</option></select></div><div class="field"><label for="accent">Warna aksen</label><select id="accent"><option value="purple">Ungu</option><option value="blue">Biru</option><option value="green">Hijau</option><option value="rose">Rose</option></select></div><div class="field"><label for="weekStart">Awal minggu</label><select id="weekStart"><option value="1">Senin</option><option value="0">Minggu</option></select></div></div><button class="primary" style="margin-top:14px" id="saveSettings">Simpan pengaturan</button></div></section>
+
+<section class="panel"><div class="panel-head"><h2>Akun & sinkronisasi cloud</h2><span class="chip" id="cloudStatus">Belum terhubung</span></div>
+<div class="panel-body">
+<p class="section-sub" style="margin-bottom:12px">Hubungkan akun Supabase agar daftar tugas yang sama muncul di laptop dan HP. Data lokal tetap disimpan sebagai cadangan.</p>
+<div class="field" style="margin-bottom:10px"><label for="sbUrl">Supabase Project URL</label><input id="sbUrl" type="url" placeholder="https://xxxxxxxx.supabase.co" autocomplete="url"></div>
+<div class="field" style="margin-bottom:10px"><label for="sbKey">Supabase anon / publishable key</label><input id="sbKey" type="password" placeholder="Masukkan anon atau publishable key" autocomplete="off"></div>
+<div class="actions" style="margin-bottom:14px"><button class="secondary" id="saveCloudConfig">Simpan konfigurasi</button><button class="secondary" id="testCloud">Hubungkan</button></div>
+<div class="notice">Gunakan hanya Project URL dan anon/publishable key. Jangan pernah memasukkan service_role key ke aplikasi atau GitHub.</div>
+<div class="divider" style="height:1px;background:var(--line);margin:14px 0"></div>
+<div id="authArea">
+<div class="settings-grid">
+<div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="nama@email.com" autocomplete="email"></div>
+<div class="field"><label for="authPassword">Password (minimal 6 karakter)</label><input id="authPassword" type="password" placeholder="Password akun" autocomplete="current-password"></div>
+</div>
+<div class="actions" style="margin-top:12px"><button class="primary" id="signInBtn">Masuk</button><button class="secondary" id="signUpBtn">Buat akun</button><button class="secondary" id="signOutBtn" style="display:none">Keluar</button></div>
+<p class="section-sub" id="authMessage" style="margin-top:10px">Simpan konfigurasi Supabase terlebih dahulu, lalu masuk atau buat akun.</p>
+</div>
+<div class="mini" style="margin-top:12px"><span>Akun aktif</span><b id="activeEmail">Belum masuk</b></div>
+<div class="mini"><span>Status sinkronisasi</span><b id="syncState">Lokal saja</b></div>
+<button class="secondary" id="syncNow" style="margin-top:12px" disabled>Sinkronkan sekarang</button>
+</div></section>
+<section class="panel"><div class="panel-head"><h2>Backup & pemulihan data</h2></div><div class="panel-body"><p class="section-sub" style="margin-bottom:13px">Ekspor seluruh tugas dan pengaturan ke file JSON. Simpan file backup di tempat yang aman.</p><div class="actions" style="margin-bottom:16px"><button class="primary" id="exportBtn">↓ Ekspor backup</button><button class="secondary" id="importBtn">↑ Impor backup</button><input type="file" id="importFile" accept=".json,application/json" hidden></div><div class="notice">Impor akan mengganti data DailyTask yang sedang tersimpan. Ekspor backup terlebih dahulu sebelum mengimpor file lain.</div><div class="mini"><span>Jumlah tugas tersimpan</span><b id="backupCount">0</b></div><div class="mini"><span>Lokasi penyimpanan</span><b>Browser ini</b></div><button class="danger" id="clearData" style="margin-top:15px">Hapus seluruh data aplikasi</button></div></section></div><section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Tentang DailyTask</h2></div><div class="panel-body"><p class="section-sub">DailyTask v2.0 — aplikasi pengelola pekerjaan dengan penyimpanan lokal dan opsi sinkronisasi cloud melalui akun Supabase.</p><p class="section-sub" style="margin-top:8px">Tanpa login cloud, data hanya tersimpan pada browser ini. Setelah login Supabase, tugas dan pengaturan disinkronkan antarperangkat. Lakukan backup JSON secara berkala.</p></div></section></section>
+</main></div>
+<div class="modalbg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Tambah tugas</h2><button class="iconbtn" id="closeModal">✕</button></div><form id="taskForm"><div class="modalbody">
+<div class="field"><label>Nama pekerjaan *</label><input id="fName" required maxlength="120" placeholder="Contoh: Selesaikan laporan stok"></div>
+<div class="field"><label>Catatan / deskripsi</label><textarea id="fDesc" placeholder="Detail pekerjaan, langkah, atau catatan..."></textarea></div>
+<div class="formrow"><div class="field"><label>Kategori</label><select id="fCat"><option>Pekerjaan</option><option>Kuliah</option><option>Pribadi</option><option>Proyek</option><option>Lainnya</option></select></div><div class="field"><label>Prioritas</label><select id="fPriority"><option value="medium">Sedang</option><option value="high">Tinggi</option><option value="low">Rendah</option></select></div></div>
+<div class="formrow"><div class="field"><label>Tanggal deadline</label><input id="fDue" type="date"></div><div class="field"><label>Jam deadline</label><input id="fTime" type="time"></div></div>
+<div class="field"><label>Status</label><select id="fStatus"><option value="todo">Belum dikerjakan</option><option value="doing">Sedang dikerjakan</option><option value="done">Selesai</option></select></div>
+</div><div class="modal-foot"><button type="button" class="secondary" id="cancelModal">Batal</button><button type="submit" class="primary">Simpan tugas</button></div></form></div></div><div class="toast" id="toast"></div>
+<script>
+(()=>{'use strict';
+const TASKKEY='dailytask_v14_tasks',SETKEY='dailytask_v14_settings';
+const $=id=>document.getElementById(id);
+let tasks=read(TASKKEY,[]),settings=read(SETKEY,{name:'',theme:'light',accent:'purple',weekStart:1}),editing=null,view='dashboard';
+let cloudClient=null,cloudUser=null,cloudReady=false,syncTimer=null,cloudBusy=false;
+let calDate=new Date(),selectedDate=iso(new Date());
+function read(k,f){try{const x=JSON.parse(localStorage.getItem(k));return x??f}catch{return f}}
+function persist(){
+ localStorage.setItem(TASKKEY,JSON.stringify(tasks));localStorage.setItem(SETKEY,JSON.stringify(settings));
+ if(cloudClient&&cloudUser&&cloudReady)scheduleCloudSave();
+}
+function cloudStatus(label,state=''){
+ const el=$('cloudStatus'); if(el){el.textContent=label;el.className='chip '+state}
+ if($('syncState'))$('syncState').textContent=label;
+}
+function scheduleCloudSave(){
+ clearTimeout(syncTimer);
+ cloudStatus('Menunggu sinkronisasi');
+ syncTimer=setTimeout(()=>saveCloudData(),700);
+}
+async function saveCloudData(){
+ if(!cloudClient||!cloudUser||!cloudReady||cloudBusy)return;
+ cloudBusy=true;cloudStatus('Menyinkronkan…');
+ try{
+  const payload={id:cloudUser.id,tasks,settings,updated_at:new Date().toISOString()};
+  const {error}=await cloudClient.from('user_data').upsert(payload,{onConflict:'id'});
+  if(error)throw error;
+  cloudStatus('Tersinkron','low');
+ }catch(err){cloudStatus('Gagal sinkron','overdue');$('authMessage').textContent='Sinkronisasi gagal: '+(err.message||'Periksa koneksi dan aturan database.')}
+ finally{cloudBusy=false}
+}
+async function loadCloudData(){
+ if(!cloudClient||!cloudUser)return;
+ cloudReady=false;cloudStatus('Mengambil data…');
+ try{
+  const {data,error}=await cloudClient.from('user_data').select('tasks,settings').eq('id',cloudUser.id).maybeSingle();
+  if(error)throw error;
+  if(data){
+   tasks=Array.isArray(data.tasks)?data.tasks:[];
+   settings={name:'',theme:'light',accent:'purple',weekStart:1,...(data.settings||{})};
+   localStorage.setItem(TASKKEY,JSON.stringify(tasks));localStorage.setItem(SETKEY,JSON.stringify(settings));
+  }else{
+   // First login: upload this browser's existing local data to the new account.
+   const {error:insertError}=await cloudClient.from('user_data').insert({id:cloudUser.id,tasks,settings,updated_at:new Date().toISOString()});
+   if(insertError)throw insertError;
+  }
+  cloudReady=true;applySettings();render();cloudStatus('Tersinkron','low');
+  $('authMessage').textContent='Data akun berhasil dimuat. Perubahan berikutnya akan disinkronkan otomatis.';
+ }catch(err){cloudReady=false;cloudStatus('Perlu konfigurasi','overdue');$('authMessage').textContent='Gagal memuat data cloud: '+(err.message||'Periksa SQL dan RLS Supabase.')}
+}
+function updateAuthUI(){
+ $('activeEmail').textContent=cloudUser?.email||'Belum masuk';
+ $('signInBtn').style.display=cloudUser?'none':'inline-block';
+ $('signUpBtn').style.display=cloudUser?'none':'inline-block';
+ $('signOutBtn').style.display=cloudUser?'inline-block':'none';
+ $('syncNow').disabled=!cloudUser||!cloudReady;
+ if(!cloudUser)cloudStatus(cloudClient?'Belum masuk':'Belum terhubung');
+}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function parseDate(s){return new Date(s+'T00:00:00')}
+function today(){return iso(new Date())}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateFmt(s){return s?parseDate(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'Tanpa deadline'}
+function late(t){return t.status!=='done'&&t.due&&t.due<today()}
+function rank(t){return ({high:0,medium:1,low:2}[t.priority]??1)}
+function sortTasks(a){return [...a].sort((x,y)=>rank(x)-rank(y)||(x.due||'9999').localeCompare(y.due||'9999')||(x.time||'').localeCompare(y.time||''))}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function empty(s){return `<div class="empty">✦<br>${s}</div>`}
+function applySettings(){document.documentElement.dataset.theme=settings.theme||'light';const colors={purple:'#6257e8',blue:'#3478d4',green:'#168d69',rose:'#cf527d'};document.documentElement.style.setProperty('--accent',settings.theme==='dark'&&settings.accent==='purple'?'#958cff':colors[settings.accent]||colors.purple);$('sideName').textContent=settings.name?`Ruang kerja ${settings.name}`:'Ruang kerja pribadi';$('displayName').value=settings.name||'';$('theme').value=settings.theme||'light';$('accent').value=settings.accent||'purple';$('weekStart').value=String(settings.weekStart??1)}
+function taskCard(t){let status=t.status==='done'?'Selesai':t.status==='doing'?'Sedang dikerjakan':'Belum dikerjakan';return `<article class="task ${t.status==='done'?'completed':''}"><button class="check ${t.status==='done'?'done':''}" data-check="${t.id}" title="Ubah status">${t.status==='done'?'✓':''}</button><div class="task-main"><div class="task-title">${esc(t.name)}</div>${t.desc?`<div class="task-desc">${esc(t.desc)}</div>`:''}<div class="meta"><span class="chip">${esc(t.category)}</span><span class="chip ${t.priority}">${t.priority==='high'?'Prioritas tinggi':t.priority==='low'?'Prioritas rendah':'Prioritas sedang'}</span><span class="chip ${late(t)?'overdue':''}">${late(t)?'Terlambat · ':''}${dateFmt(t.due)}${t.time?' · '+esc(t.time):''}</span><span class="chip">${status}</span>${t.completedAt?`<span class="chip">Selesai ${new Date(t.completedAt).toLocaleDateString('id-ID')}</span>`:''}</div></div><div class="task-actions"><button class="iconbtn" data-edit="${t.id}" title="Edit">✎</button><button class="iconbtn" data-del="${t.id}" title="Hapus">⌫</button></div></article>`}
+function list(id,arr,msg='Belum ada tugas.'){ $(id).innerHTML=arr.length?arr.map(taskCard).join(''):empty(msg)}
+function render(){
+ const active=tasks.filter(t=>t.status!=='done'),done=tasks.filter(t=>t.status==='done'),doing=tasks.filter(t=>t.status==='doing'),lateTasks=active.filter(late),todayTasks=active.filter(t=>t.due===today()),weekEnd=iso(new Date(Date.now()+7*86400000)),week=active.filter(t=>t.due&&t.due>=today()&&t.due<=weekEnd);
+ $('sTotal').textContent=tasks.length;$('sDone').textContent=done.length;$('sDoing').textContent=doing.length;$('sLate').textContent=lateTasks.length;
+ let pct=tasks.length?Math.round(done.length/tasks.length*100):0;$('ring').style.setProperty('--p',pct+'%');$('pct').textContent=pct+'%';$('progressText').textContent=pct===100?'Semua tugas selesai!':pct>=50?'Progres terus berjalan':'Mulai langkah pertama';
+ $('nTodo').textContent=tasks.filter(t=>t.status==='todo').length;$('nWeek').textContent=week.length;
+ const monthPrefix=today().slice(0,7);$('nMonth').textContent=done.filter(t=>(t.completedAt||'').slice(0,7)===monthPrefix).length;
+ list('dashTasks',sortTasks(todayTasks).slice(0,6),'Tidak ada deadline hari ini. Tambahkan tugas agar aktivitas lu lebih teratur.');
+ list('todayList',sortTasks(active.filter(t=>!t.due||t.due===today())),'Tidak ada tugas untuk hari ini.');
+ list('allList',sortTasks(tasks.filter(t=>{let q=$('search').value.toLowerCase(),s=$('statusFilter').value,c=$('catFilter').value;return(s==='all'||t.status===s)&&(c==='all'||t.category===c)&&(`${t.name} ${t.desc} ${t.category}`).toLowerCase().includes(q)})),'Tidak ada tugas yang cocok.');
+ list('doneList',done.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')),'Belum ada tugas selesai. Tandai pekerjaan sebagai selesai untuk menyimpan riwayatnya.');
+ let notices=[];if(lateTasks.length)notices.push(`<div class="notice red"><b>Perlu perhatian:</b> ${lateTasks.length} tugas melewati deadline.</div>`);if(todayTasks.length)notices.push(`<div class="notice"><b>Pengingat hari ini:</b> Ada ${todayTasks.length} tugas dengan deadline hari ini.</div>`);$('reminders').innerHTML=notices.join('');
+ $('backupCount').textContent=tasks.length;renderCalendar();renderStats();
+}
+function switchView(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));const titles={dashboard:'Dashboard',today:'Hari ini',calendar:'Kalender',all:'Semua tugas',completed:'Riwayat selesai',stats:'Produktivitas',settings:'Pengaturan & backup'};$('pageTitle').textContent=titles[v]||'DailyTask';render()}
+function openModal(t=null,due=''){editing=t?.id||null;$('modalTitle').textContent=t?'Edit tugas':'Tambah tugas baru';$('fName').value=t?.name||'';$('fDesc').value=t?.desc||'';$('fCat').value=t?.category||'Pekerjaan';$('fPriority').value=t?.priority||'medium';$('fDue').value=t?.due||due;$('fTime').value=t?.time||'';$('fStatus').value=t?.status||'todo';$('modalBg').classList.add('show');$('fName').focus()}
+function closeModal(){$('modalBg').classList.remove('show');editing=null}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();let old=tasks.find(t=>t.id===editing),status=$('fStatus').value,item={id:editing||crypto.randomUUID?.()||String(Date.now()),name:$('fName').value.trim(),desc:$('fDesc').value.trim(),category:$('fCat').value,priority:$('fPriority').value,due:$('fDue').value,time:$('fTime').value,status,createdAt:old?.createdAt||new Date().toISOString(),completedAt:status==='done'?(old?.completedAt||new Date().toISOString()):null};if(!item.name)return;if(editing)tasks=tasks.map(t=>t.id===editing?item:t);else tasks.push(item);persist();closeModal();render();toast(editing?'Tugas diperbarui':'Tugas ditambahkan')});
+document.addEventListener('click',e=>{let c=e.target.closest('[data-check]'),ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]'),nav=e.target.closest('[data-view]'),go=e.target.closest('[data-go]');if(c){let t=tasks.find(x=>x.id===c.dataset.check);if(t){t.status=t.status==='done'?'todo':'done';t.completedAt=t.status==='done'?new Date().toISOString():null;persist();render();toast(t.status==='done'?'Tugas selesai dicatat':'Status dikembalikan')}}if(ed){let t=tasks.find(x=>x.id===ed.dataset.edit);if(t)openModal(t)}if(del){let t=tasks.find(x=>x.id===del.dataset.del);if(t&&confirm(`Hapus tugas "${t.name}"?`)){tasks=tasks.filter(x=>x.id!==t.id);persist();render();toast('Tugas dihapus')}}if(nav)switchView(nav.dataset.view);if(go)switchView(go.dataset.go)});
+$('addTop').onclick=()=>openModal();$('closeModal').onclick=closeModal;$('cancelModal').onclick=closeModal;$('modalBg').onclick=e=>{if(e.target===$('modalBg'))closeModal()};
+['search','statusFilter','catFilter','todayOrder'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{if(id==='todayOrder'){let a=tasks.filter(t=>t.status!=='done'&&(!t.due||t.due===today()));if($('todayOrder').value==='time')a.sort((x,y)=>(x.time||'99:99').localeCompare(y.time||'99:99'));else a=sortTasks(a);list('todayList',a,'Tidak ada tugas untuk hari ini.')}else render()}));
+function renderCalendar(){let mode=$('calMode').value,year=calDate.getFullYear(),month=calDate.getMonth();$('calendarBody').innerHTML='';if(mode==='month'){$('calTitle').textContent=calDate.toLocaleDateString('id-ID',{month:'long',year:'numeric'});let first=new Date(year,month,1),start=(first.getDay()-(settings.weekStart??1)+7)%7;let gridStart=new Date(year,month,1-start);let names=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];if((settings.weekStart??1)===1)names=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];let h='<div class="calgrid">'+names.map(n=>`<div class="weekday">${n}</div>`).join('');for(let i=0;i<42;i++){let d=new Date(gridStart);d.setDate(gridStart.getDate()+i);let key=iso(d),items=tasks.filter(t=>t.due===key);h+=`<div class="day ${d.getMonth()!==month?'muted':''} ${key===today()?'today':''} ${key===selectedDate?'selected':''}" data-date="${key}"><div class="daynum">${d.getDate()}</div><div class="dayevents">${items.slice(0,2).map(t=>`<div class="eventdot">${esc(t.name)}</div>`).join('')}${items.length>2?`<div class="eventdot">+${items.length-2} lainnya</div>`:''}</div></div>`}h+='</div>';$('calendarBody').innerHTML=h}else{let base=new Date(calDate),offset=(base.getDay()-(settings.weekStart??1)+7)%7;base.setDate(base.getDate()-offset);let end=new Date(base);end.setDate(base.getDate()+6);$('calTitle').textContent=base.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' – '+end.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});let h='<div class="weekgrid">';for(let i=0;i<7;i++){let d=new Date(base);d.setDate(base.getDate()+i);let key=iso(d),items=tasks.filter(t=>t.due===key);h+=`<div class="weekcol ${key===today()?'today':''}" data-date="${key}"><div class="weeklabel">${d.toLocaleDateString('id-ID',{weekday:'short'})}</div><div class="weekdate">${d.getDate()}</div>${items.map(t=>`<div class="weekevent">${esc(t.name)}</div>`).join('')}</div>`}h+='</div>';$('calendarBody').innerHTML=h}
+$('selectedDateTitle').textContent='Agenda · '+parseDate(selectedDate).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});list('selectedDateTasks',tasks.filter(t=>t.due===selectedDate),'Tidak ada tugas pada tanggal ini.')}
+$('calendarBody').addEventListener('click',e=>{let el=e.target.closest('[data-date]');if(el){selectedDate=el.dataset.date;renderCalendar()}});$('calMode').onchange=renderCalendar;$('calPrev').onclick=()=>{if($('calMode').value==='month')calDate.setMonth(calDate.getMonth()-1);else calDate.setDate(calDate.getDate()-7);renderCalendar()};$('calNext').onclick=()=>{if($('calMode').value==='month')calDate.setMonth(calDate.getMonth()+1);else calDate.setDate(calDate.getDate()+7);renderCalendar()};$('calToday').onclick=()=>{calDate=new Date();selectedDate=today();renderCalendar()};$('addForDate').onclick=()=>openModal(null,selectedDate);
+function renderStats(){let period=$('statsPeriod').value,cut=period==='all'?null:new Date(Date.now()-Number(period)*86400000),inPeriod=t=>!cut||new Date(t.completedAt||t.createdAt)>=cut,done=tasks.filter(t=>t.status==='done'&&inPeriod(t)),scope=tasks.filter(inPeriod),rate=scope.length?Math.round(done.length/scope.length*100):0;$('pDone').textContent=done.length;$('pRate').textContent=rate+'%';$('pHigh').textContent=done.filter(t=>t.priority==='high').length;$('pLate').textContent=tasks.filter(late).length;
+let cats=['Pekerjaan','Kuliah','Pribadi','Proyek','Lainnya'],counts=cats.map(c=>done.filter(t=>t.category===c).length),max=Math.max(1,...counts);$('categoryBars').innerHTML=cats.map((c,i)=>`<div class="barrow"><span>${c}</span><div class="bartrack"><div class="barfill" style="width:${counts[i]/max*100}%"></div></div><b>${counts[i]}</b></div>`).join('');
+let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=iso(d);days.push({key,label:d.toLocaleDateString('id-ID',{weekday:'short'}),n:done.filter(t=>(t.completedAt||'').slice(0,10)===key).length})}let dm=Math.max(1,...days.map(x=>x.n));$('dailyBars').innerHTML=days.map(x=>`<div class="barrow"><span>${x.label}</span><div class="bartrack"><div class="barfill" style="width:${x.n/dm*100}%"></div></div><b>${x.n}</b></div>`).join('')}
+$('statsPeriod').onchange=renderStats;
+function exportData(){let data={app:'DailyTask',version:'2.0',exportedAt:new Date().toISOString(),tasks,settings};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`DailyTask-backup-${today()}.json`;a.click();URL.revokeObjectURL(url);toast('Backup berhasil dibuat')}
+$('exportBtn').onclick=exportData;$('exportTop').onclick=exportData;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(d.app!=='DailyTask'||!Array.isArray(d.tasks))throw Error('Format backup tidak sesuai');if(!confirm(`Impor ${d.tasks.length} tugas? Data saat ini akan diganti.`))return;tasks=d.tasks;settings={...settings,...(d.settings||{})};persist();applySettings();render();toast('Backup berhasil dipulihkan')}catch(err){alert('Gagal mengimpor backup: '+err.message)}e.target.value=''};
+$('saveSettings').onclick=()=>{settings={name:$('displayName').value.trim(),theme:$('theme').value,accent:$('accent').value,weekStart:Number($('weekStart').value)};persist();applySettings();render();toast('Pengaturan disimpan')};
+$('clearData').onclick=()=>{if(confirm('Yakin ingin menghapus SEMUA tugas dan pengaturan? Tindakan ini tidak bisa dibatalkan.')){if(confirm('Konfirmasi sekali lagi: data akan dihapus permanen dari browser ini.')){tasks=[];settings={name:'',theme:'light',accent:'purple',weekStart:1};persist();applySettings();render();toast('Data aplikasi dihapus')}}};
+const n=new Date();$('todayDate').textContent=n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});let hr=n.getHours();$('greeting').textContent=(hr<11?'SELAMAT PAGI':hr<15?'SELAMAT SIANG':hr<18?'SELAMAT SORE':'SELAMAT MALAM')+' · PERSONAL WORKSPACE';
+
+// Supabase configuration and authentication.
+const CFGKEY='dailytask_v2_supabase_config';
+let savedCfg=read(CFGKEY,{url:'',key:''});
+$('sbUrl').value=savedCfg.url||'';$('sbKey').value=savedCfg.key||'';
+function initSupabase(){
+ const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();
+ if(!url||!key){toast('Masukkan Project URL dan anon key');return false}
+ if(!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co\/?$/.test(url)){toast('Project URL Supabase tidak valid');return false}
+ if(!window.supabase?.createClient){toast('Library Supabase belum termuat. Periksa koneksi internet.');return false}
+ try{
+  savedCfg={url:url.replace(/\/$/,''),key};localStorage.setItem(CFGKEY,JSON.stringify(savedCfg));
+  cloudClient=window.supabase.createClient(savedCfg.url,savedCfg.key);
+  cloudClient.auth.onAuthStateChange(async (_event,session)=>{
+   cloudUser=session?.user||null;updateAuthUI();
+   if(cloudUser)await loadCloudData();else{cloudReady=false;tasks=read(TASKKEY,[]);settings=read(SETKEY,{name:'',theme:'light',accent:'purple',weekStart:1});applySettings();render()}
+  });
+  cloudClient.auth.getSession().then(({data,error})=>{
+   if(error)throw error;
+   cloudUser=data.session?.user||null;updateAuthUI();
+   if(cloudUser)loadCloudData();
+  }).catch(err=>{$('authMessage').textContent='Tidak dapat memeriksa sesi: '+err.message});
+  updateAuthUI();return true;
+ }catch(err){toast('Gagal menghubungkan: '+err.message);return false}
+}
+$('saveCloudConfig').onclick=()=>{if(initSupabase())toast('Konfigurasi tersimpan di browser ini')};
+$('testCloud').onclick=()=>{if(initSupabase())$('authMessage').textContent='Koneksi dibuat. Silakan masuk atau buat akun.'};
+$('signUpBtn').onclick=async()=>{
+ if(!cloudClient&&!initSupabase())return;
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||password.length<6){$('authMessage').textContent='Masukkan email dan password minimal 6 karakter.';return}
+ const {data,error}=await cloudClient.auth.signUp({email,password});
+ $('authMessage').textContent=error?'Pendaftaran gagal: '+error.message:(data.session?'Akun dibuat. Memuat data…':'Akun dibuat. Jika konfirmasi email aktif, cek kotak masuk untuk verifikasi.');
+};
+$('signInBtn').onclick=async()=>{
+ if(!cloudClient&&!initSupabase())return;
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||!password){$('authMessage').textContent='Isi email dan password terlebih dahulu.';return}
+ const {error}=await cloudClient.auth.signInWithPassword({email,password});
+ $('authMessage').textContent=error?'Gagal masuk: '+error.message:'Login berhasil. Memuat data…';
+};
+$('signOutBtn').onclick=async()=>{
+ if(!cloudClient)return;
+ await saveCloudData();await cloudClient.auth.signOut();cloudUser=null;cloudReady=false;updateAuthUI();toast('Berhasil keluar');
+};
+$('syncNow').onclick=()=>saveCloudData();
+if(savedCfg.url&&savedCfg.key)initSupabase();
+updateAuthUI();
+applySettings();render();
+})();
+</script></body></html>
