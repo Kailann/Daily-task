@@ -192,53 +192,292 @@ $('saveSettings').onclick=()=>{settings={name:$('displayName').value.trim(),them
 $('clearData').onclick=()=>{if(confirm('Yakin ingin menghapus SEMUA tugas dan pengaturan? Tindakan ini tidak bisa dibatalkan.')){if(confirm('Konfirmasi sekali lagi: data akan dihapus permanen dari browser ini.')){tasks=[];settings={name:'',theme:'light',accent:'purple',weekStart:1};persist();applySettings();render();toast('Data aplikasi dihapus')}}};
 const n=new Date();$('todayDate').textContent=n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});let hr=n.getHours();$('greeting').textContent=(hr<11?'SELAMAT PAGI':hr<15?'SELAMAT SIANG':hr<18?'SELAMAT SORE':'SELAMAT MALAM')+' · PERSONAL WORKSPACE';
 
-// Supabase configuration and authentication.
-const CFGKEY='dailytask_v2_supabase_config';
-let savedCfg=read(CFGKEY,{url:'',key:''});
-$('sbUrl').value=savedCfg.url||'';$('sbKey').value=savedCfg.key||'';
-function initSupabase(){
- const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();
- if(!url||!key){toast('Masukkan Project URL dan anon key');return false}
- if(!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co\/?$/.test(url)){toast('Project URL Supabase tidak valid');return false}
- if(!window.supabase?.createClient){toast('Library Supabase belum termuat. Periksa koneksi internet.');return false}
- try{
-  savedCfg={url:url.replace(/\/$/,''),key};localStorage.setItem(CFGKEY,JSON.stringify(savedCfg));
-  cloudClient=window.supabase.createClient(savedCfg.url,savedCfg.key);
-  cloudClient.auth.onAuthStateChange(async (_event,session)=>{
-   cloudUser=session?.user||null;updateAuthUI();
-   if(cloudUser)await loadCloudData();else{cloudReady=false;tasks=read(TASKKEY,[]);settings=read(SETKEY,{name:'',theme:'light',accent:'purple',weekStart:1});applySettings();render()}
-  });
-  cloudClient.auth.getSession().then(({data,error})=>{
-   if(error)throw error;
-   cloudUser=data.session?.user||null;updateAuthUI();
-   if(cloudUser)loadCloudData();
-  }).catch(err=>{$('authMessage').textContent='Tidak dapat memeriksa sesi: '+err.message});
-  updateAuthUI();return true;
- }catch(err){toast('Gagal menghubungkan: '+err.message);return false}
+
+// ============================================
+// SUPABASE CONFIGURATION & AUTHENTICATION
+// ============================================
+
+const CFGKEY = 'dailytask_v2_supabase_config';
+
+let savedCfg = read(CFGKEY, { url: '', key: '' });
+let authSubscription = null;
+let loadingUserId = null;
+
+$('sbUrl').value = savedCfg.url || '';
+$('sbKey').value = savedCfg.key || '';
+
+function getEmailRedirectURL() {
+    // Mengarahkan verifikasi kembali ke folder GitHub Pages.
+    // Contoh: https://kailann.github.io/Daily-task/
+    return new URL('./', window.location.href).href;
 }
-$('saveCloudConfig').onclick=()=>{if(initSupabase())toast('Konfigurasi tersimpan di browser ini')};
-$('testCloud').onclick=()=>{if(initSupabase())$('authMessage').textContent='Koneksi dibuat. Silakan masuk atau buat akun.'};
-$('signUpBtn').onclick=async()=>{
- if(!cloudClient&&!initSupabase())return;
- const email=$('authEmail').value.trim(),password=$('authPassword').value;
- if(!email||password.length<6){$('authMessage').textContent='Masukkan email dan password minimal 6 karakter.';return}
- const {data,error}=await cloudClient.auth.signUp({email,password});
- $('authMessage').textContent=error?'Pendaftaran gagal: '+error.message:(data.session?'Akun dibuat. Memuat data…':'Akun dibuat. Jika konfirmasi email aktif, cek kotak masuk untuk verifikasi.');
+
+function setAuthMessage(message) {
+    $('authMessage').textContent = message;
+}
+
+function updateAuthUI() {
+    $('activeEmail').textContent = cloudUser?.email || 'Belum masuk';
+
+    $('signInBtn').style.display = cloudUser ? 'none' : 'inline-block';
+    $('signUpBtn').style.display = cloudUser ? 'none' : 'inline-block';
+    $('signOutBtn').style.display = cloudUser ? 'inline-block' : 'none';
+
+    $('syncNow').disabled = !cloudUser || !cloudReady;
+
+    if (!cloudUser) {
+        cloudStatus(
+            cloudClient ? 'Belum masuk' : 'Belum terhubung'
+        );
+    }
+}
+
+async function initializeCloud() {
+    const url = $('sbUrl').value.trim().replace(/\/$/, '');
+    const key = $('sbKey').value.trim();
+
+    if (!url || !key) {
+        setAuthMessage('Masukkan Project URL dan anon/publishable key.');
+        return false;
+    }
+
+    if (!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co$/.test(url)) {
+        setAuthMessage('Format Project URL tidak valid.');
+        return false;
+    }
+
+    if (!window.supabase?.createClient) {
+        setAuthMessage('Library Supabase belum termuat. Periksa koneksi internet.');
+        return false;
+    }
+
+    try {
+        savedCfg = { url, key };
+
+        localStorage.setItem(CFGKEY, JSON.stringify(savedCfg));
+
+        cloudClient = window.supabase.createClient(url, key, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+            }
+        });
+
+        // Hindari memasang listener berulang kali.
+        if (authSubscription) {
+            authSubscription.unsubscribe();
+            authSubscription = null;
+        }
+
+        const { data } = cloudClient.auth.onAuthStateChange(
+            (event, session) => {
+                const previousUserId = cloudUser?.id || null;
+
+                cloudUser = session?.user || null;
+                updateAuthUI();
+
+                if (!cloudUser) {
+                    cloudReady = false;
+                    loadingUserId = null;
+
+                    if (event === 'SIGNED_OUT') {
+                        tasks = read(TASKKEY, []);
+                        settings = read(SETKEY, {
+                            name: '',
+                            theme: 'light',
+                            accent: 'purple',
+                            weekStart: 1
+                        });
+
+                        applySettings();
+                        render();
+                    }
+
+                    return;
+                }
+
+                // Muat data hanya ketika sesi baru aktif.
+                if (
+                    previousUserId !== cloudUser.id ||
+                    event === 'INITIAL_SESSION'
+                ) {
+                    const userId = cloudUser.id;
+
+                    setTimeout(() => {
+                        if (cloudUser?.id === userId) {
+                            loadCloudData();
+                        }
+                    }, 0);
+                }
+            }
+        );
+
+        authSubscription = data.subscription;
+
+        const { data: sessionData, error } =
+            await cloudClient.auth.getSession();
+
+        if (error) throw error;
+
+        cloudUser = sessionData.session?.user || null;
+        updateAuthUI();
+
+        if (cloudUser) {
+            await loadCloudData();
+        }
+
+        setAuthMessage('Supabase berhasil terhubung.');
+        return true;
+
+    } catch (error) {
+        cloudClient = null;
+        cloudUser = null;
+        cloudReady = false;
+
+        updateAuthUI();
+        setAuthMessage('Gagal menghubungkan: ' + error.message);
+
+        return false;
+    }
+}
+
+// Simpan konfigurasi Supabase.
+$('saveCloudConfig').onclick = async () => {
+    const success = await initializeCloud();
+
+    if (success) {
+        toast('Konfigurasi berhasil disimpan.');
+    }
 };
-$('signInBtn').onclick=async()=>{
- if(!cloudClient&&!initSupabase())return;
- const email=$('authEmail').value.trim(),password=$('authPassword').value;
- if(!email||!password){$('authMessage').textContent='Isi email dan password terlebih dahulu.';return}
- const {error}=await cloudClient.auth.signInWithPassword({email,password});
- $('authMessage').textContent=error?'Gagal masuk: '+error.message:'Login berhasil. Memuat data…';
+
+// Tes koneksi.
+$('testCloud').onclick = async () => {
+    const success = await initializeCloud();
+
+    if (success) {
+        setAuthMessage('Koneksi berhasil. Silakan masuk atau buat akun.');
+    }
 };
-$('signOutBtn').onclick=async()=>{
- if(!cloudClient)return;
- await saveCloudData();await cloudClient.auth.signOut();cloudUser=null;cloudReady=false;updateAuthUI();toast('Berhasil keluar');
+
+// Pendaftaran akun.
+$('signUpBtn').onclick = async () => {
+    if (!cloudClient && !(await initializeCloud())) return;
+
+    const email = $('authEmail').value.trim();
+    const password = $('authPassword').value;
+
+    if (!email || password.length < 6) {
+        setAuthMessage('Masukkan email yang valid dan password minimal 6 karakter.');
+        return;
+    }
+
+    const button = $('signUpBtn');
+    button.disabled = true;
+    button.textContent = 'Mendaftarkan...';
+
+    try {
+        const { data, error } = await cloudClient.auth.signUp({
+            email,
+            password,
+            options: {
+                emailRedirectTo: getEmailRedirectURL()
+            }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+            setAuthMessage('Akun berhasil dibuat. Memuat data...');
+        } else {
+            setAuthMessage(
+                'Pendaftaran berhasil. Silakan buka email dan klik tautan verifikasi. ' +
+                'Setelah itu, kembali ke aplikasi dan masuk menggunakan akun tersebut.'
+            );
+        }
+
+    } catch (error) {
+        setAuthMessage('Pendaftaran gagal: ' + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Buat akun';
+    }
 };
-$('syncNow').onclick=()=>saveCloudData();
-if(savedCfg.url&&savedCfg.key)initSupabase();
-updateAuthUI();
-applySettings();render();
+
+// Login.
+$('signInBtn').onclick = async () => {
+    if (!cloudClient && !(await initializeCloud())) return;
+
+    const email = $('authEmail').value.trim();
+    const password = $('authPassword').value;
+
+    if (!email || !password) {
+        setAuthMessage('Isi email dan password terlebih dahulu.');
+        return;
+    }
+
+    const button = $('signInBtn');
+    button.disabled = true;
+    button.textContent = 'Memeriksa...';
+
+    try {
+        const { error } = await cloudClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+
+        setAuthMessage('Login berhasil. Memuat data cloud...');
+
+    } catch (error) {
+        setAuthMessage('Gagal masuk: ' + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Masuk';
+    }
+};
+
+// Logout.
+$('signOutBtn').onclick = async () => {
+    if (!cloudClient) return;
+
+    try {
+        if (cloudReady) {
+            await saveCloudData();
+        }
+
+        const { error } = await cloudClient.auth.signOut();
+
+        if (error) throw error;
+
+        cloudUser = null;
+        cloudReady = false;
+
+        updateAuthUI();
+        toast('Berhasil keluar dari akun.');
+
+    } catch (error) {
+        setAuthMessage('Gagal keluar: ' + error.message);
+    }
+};
+
+// Sinkronisasi manual.
+$('syncNow').onclick = async () => {
+    if (!cloudUser || !cloudReady) return;
+
+    await saveCloudData();
+    toast('Proses sinkronisasi selesai.');
+};
+
+// Inisialisasi saat aplikasi dibuka.
+(async function startDailyTask() {
+    applySettings();
+    render();
+    updateAuthUI();
+
+    if (savedCfg.url && savedCfg.key) {
+        await initializeCloud();
+    }
 })();
 </script></body></html>
